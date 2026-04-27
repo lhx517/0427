@@ -9,7 +9,7 @@ let modelLoaded = false; // 用來追蹤模型是否載入完成
 
 function preload() {
   // Initialize HandPose model with flipped video input
-  handPose = ml5.handPose({ flipped: true }, () => {
+  handPose = ml5.handPose({ flipped: false }, () => {
     modelLoaded = true; // 模型載入成功的回呼
   });
 }
@@ -43,14 +43,10 @@ function setup() {
 }
 
 function draw() {
-  // 1. 處理影像鏡像：讓視訊跟偵測座標同步
-  push();
-  translate(width, 0);
-  scale(-1, 1);
+  // 1. 直接顯示影像（不進行鏡像翻轉）
   if (video) {
     image(video, 0, 0, width, height);
   }
-  pop();
 
   // 在視訊畫面上方置中顯示文字
   push();
