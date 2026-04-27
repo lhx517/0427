@@ -51,7 +51,8 @@ function draw() {
   // 在視訊畫面上方置中顯示文字
   push();
   fill(255);
-  noStroke();
+  stroke(0); // 增加黑色描邊
+  strokeWeight(3); // 描邊寬度
   textSize(32);
   textAlign(CENTER, TOP);
   text("413737122林紘祥", width / 2, 10);
