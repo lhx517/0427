@@ -43,10 +43,14 @@ function setup() {
 }
 
 function draw() {
-  // 顯示影像
+  // 1. 處理影像鏡像：讓視訊跟偵測座標同步
+  push();
+  translate(width, 0);
+  scale(-1, 1);
   if (video) {
-    image(video, 0, 0);
+    image(video, 0, 0, width, height);
   }
+  pop();
 
   // 在視訊畫面上方置中顯示文字
   push();
@@ -79,11 +83,11 @@ function draw() {
 
   // 定義手指關鍵點編號區段
   const fingerSections = [
-    [0, 1, 2, 3, 4],     // 大拇指 (從手腕 0 開始)
-    [5, 6, 7, 8],        // 食指
-    [9, 10, 11, 12],     // 中指
-    [13, 14, 15, 16],    // 無名指
-    [17, 18, 19, 20]     // 小指
+    [0, 1, 2, 3, 4],     // 大拇指
+    [0, 5, 6, 7, 8],     // 食指 (連回手腕)
+    [0, 9, 10, 11, 12],    // 中指
+    [0, 13, 14, 15, 16],   // 無名指
+    [0, 17, 18, 19, 20]    // 小指
   ];
 
   for (let hand of hands) {
@@ -121,8 +125,10 @@ function draw() {
       const tipIds = [4, 8, 12, 16, 20];
       for (let id of tipIds) {
         let kp = hand.keypoints[id];
-        // 每幀都有機會產生新水泡
-        bubbles.push(new Bubble(kp.x, kp.y));
+        // 當偵測到手時，以 10% 機率從指尖產生新水泡
+        if (random() < 0.1) {
+          bubbles.push(new Bubble(kp.x, kp.y));
+        }
       }
     }
   }
@@ -140,14 +146,16 @@ function draw() {
 // 定義水泡類別
 class Bubble {
   constructor(x, y) {
-    this.x = x + random(-5, 5); // 稍微隨機偏移，看起來更自然
+    this.x = x;
     this.y = y;
     this.size = random(5, 15);
-    this.vy = random(1, 4);    // 上升速度
+    this.vy = random(1, 3);    // 上升速度
     this.alpha = 200;          // 初始透明度
+    this.drift = random(-0.5, 0.5); // 左右微幅漂移
   }
   update() {
-    this.y -= this.vy;         // 往上串升
+    this.y -= this.vy;         // 往上竄升
+    this.x += this.drift;      // 左右擺動
     this.alpha -= 4;           // 漸漸變透明
     this.size += 0.2;          // 飄上去時稍微變大
   }
